@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>My Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+
+<!-- ============================================================
+     EASY CUSTOMIZATION — edit everything in this block!
+     ============================================================ -->
+<style>
+:root {
+  /* --- YOUR INFO --- */
+  --name: "Michie Monroe Bello T.";
+
+  /* --- COLORS (change these to match your style) --- */
+  --accent:       #FF5733;   
+  --accent-light: #fff1ee;   /* light tint of accent (keep close to accent) */
+  --bg:           #0D0D0D;   /* page background */
+  --surface:      #161616;   /* card / section background */
+  --surface2:     #1f1f1f;   /* subtle hover surfaces */
+  --border:       #2a2a2a;   /* border lines */
+  --text:         #F5F5F0;   /* main text */
+  --muted:        #888884;   /* secondary text */
+
+  /* --- TYPOGRAPHY (swap Google Font names here) --- */
+  --font-display: 'Syne', sans-serif;
+  --font-body:    'DM Sans', sans-serif;
+
+  /* --- LAYOUT --- */
+  --radius:    12px;
+  --max-width: 1100px;
+}
+</style>
+<!-- ============================================================ END CUSTOMIZATION ============================================================ -->
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.1rem 2.5rem;
+  background: rgba(13,13,13,0.85);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: var(--font-display);
+  font-weight: 800; font-size: 1.15rem;
+  color: var(--text); text-decoration: none;
+  letter-spacing: -0.02em;
+}
+.nav-logo span { color: var(--accent); }
+.nav-links { display: flex; gap: 0.25rem; }
+.nav-links a {
+  font-size: 0.85rem; font-weight: 500;
+  color: var(--muted); text-decoration: none;
+  padding: 6px 14px; border-radius: 100px;
+  transition: all 0.2s;
+}
+.nav-links a:hover, .nav-links a.active {
+  color: var(--text); background: var(--surface2);
+}
+.nav-links a.active { color: var(--accent); }
+.hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+.hamburger span { width: 22px; height: 2px; background: var(--text); border-radius: 2px; transition: all 0.3s; }
+
+/* ── PAGES ── */
+.page {
+  display: none; padding-top: 72px; min-height: 100vh;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.38s cubic-bezier(.4,0,.2,1), transform 0.38s cubic-bezier(.4,0,.2,1);
+}
+.page.active { display: block; }
+.page.visible { opacity: 1; transform: translateY(0); }
+.page.exit {
+  opacity: 0; transform: translateY(-12px);
+  pointer-events: none;
+}
+.container { max-width: var(--max-width); margin: 0 auto; padding: 0 2rem; }
+
+/* ── NAV LINK TRANSITION INDICATOR ── */
+.nav-links a {
+  position: relative;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute; bottom: -2px; left: 50%; right: 50%;
+  height: 2px; background: var(--accent);
+  border-radius: 2px;
+  transition: left 0.25s, right 0.25s;
+}
+.nav-links a.active::after { left: 14px; right: 14px; }
+
+/* ── CARD ENTRANCE ANIMATION ── */
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.proj-card.animate-in {
+  animation: cardIn 0.4s cubic-bezier(.4,0,.2,1) both;
+}
+
+
+/* ── HERO (HOME) ── */
+.hero {
+  min-height: calc(100vh - 72px);
+  display: flex; align-items: center;
+  position: relative; overflow: hidden;
+}
+.hero-bg-circle {
+  position: absolute; right: -120px; top: 50%;
+  transform: translateY(-50%);
+  width: 560px; height: 560px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,87,51,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-content { position: relative; z-index: 1; }
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 0.78rem; font-weight: 500; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--accent);
+  background: var(--accent-light); padding: 5px 14px;
+  border-radius: 100px; margin-bottom: 1.5rem;
+  border: 1px solid rgba(255,87,51,0.25);
+}
+/* ↑ CHANGE THIS TEXT in the HTML below under id="page-home" */
+.hero-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.4)} }
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  font-weight: 800; line-height: 1.0;
+  letter-spacing: -0.04em;
+  margin-bottom: 1.25rem;
+}
+.hero h1 .accent { color: var(--accent); }
+.hero-sub {
+  font-size: 1.1rem; font-weight: 300;
+  color: var(--muted); max-width: 500px;
+  line-height: 1.7; margin-bottom: 2rem;
+}
+.hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 24px; border-radius: 100px;
+  font-size: 0.9rem; font-weight: 500;
+  text-decoration: none; transition: all 0.2s; cursor: pointer; border: none;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+.btn-outline {
+  background: transparent; color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-outline:hover { border-color: var(--muted); background: var(--surface2); }
+.hero-scroll {
+  position: absolute; bottom: 2rem; left: 50%;
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  color: var(--muted); font-size: 0.75rem; letter-spacing: 0.1em;
+}
+.scroll-line {
+  width: 1px; height: 40px; background: linear-gradient(to bottom, var(--muted), transparent);
+  animation: scrollDown 1.5s ease-in-out infinite;
+}
+@keyframes scrollDown { 0%{transform:scaleY(0);transform-origin:top} 50%{transform:scaleY(1);transform-origin:top} 51%{transform:scaleY(1);transform-origin:bottom} 100%{transform:scaleY(0);transform-origin:bottom} }
+
+/* ── SKILLS STRIP (HOME) ── */
+.skills-strip { padding: 3rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.skills-strip-inner { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.skills-label { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-right: 0.5rem; white-space: nowrap; }
+.skill-pill {
+  font-size: 0.82rem; font-weight: 500; color: var(--muted);
+  padding: 5px 14px; border-radius: 100px;
+  border: 1px solid var(--border); background: var(--surface);
+  transition: all 0.2s;
+}
+.skill-pill:hover { color: var(--accent); border-color: var(--accent); }
+
+/* ── SECTION HEADINGS ── */
+.section-head { padding: 4rem 0 2rem; }
+.section-tag {
+  font-size: 0.75rem; font-weight: 500; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 0.75rem;
+  display: block;
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 800; line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.section-sub { font-size: 1rem; color: var(--muted); margin-top: 0.6rem; max-width: 460px; line-height: 1.6; }
+
+/* ── FEATURED PROJECTS (HOME) ── */
+.featured-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem; padding-bottom: 4rem;
+}
+.proj-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden; text-decoration: none;
+  transition: all 0.25s; cursor: pointer;
+  display: flex; flex-direction: column;
+}
+.proj-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+.proj-thumb {
+  width: 100%; aspect-ratio: 16/9;
+  background: var(--surface2);
+  overflow: hidden; position: relative;
+}
+.proj-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.proj-thumb-placeholder {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--border); font-size: 2rem;
+}
+.proj-body { padding: 1.25rem; flex: 1; display: flex; flex-direction: column; }
+.proj-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 0.75rem; }
+.proj-tag {
+  font-size: 0.72rem; font-weight: 500;
+  padding: 3px 10px; border-radius: 100px;
+  background: var(--surface2); color: var(--muted);
+  border: 1px solid var(--border);
+}
+.proj-title {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 1.05rem; letter-spacing: -0.01em; color: var(--text);
+  margin-bottom: 0.4rem;
+}
+.proj-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.6; flex: 1; }
+.proj-arrow {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.82rem; font-weight: 500; color: var(--accent);
+  margin-top: 1rem;
+}
+
+/* ── PROJECTS PAGE ── */
+.filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 2rem; }
+.filter-btn {
+  font-size: 0.82rem; font-weight: 500; cursor: pointer;
+  padding: 6px 16px; border-radius: 100px; border: 1px solid var(--border);
+  background: transparent; color: var(--muted); transition: all 0.2s;
+}
+.filter-btn:hover { border-color: var(--muted); color: var(--text); }
+.filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1rem; padding-bottom: 4rem;
+}
+
+/* ── PROJECT DETAIL ── */
+.detail-hero {
+  width: 100%; aspect-ratio: 16/7;
+  background: var(--surface); border-radius: var(--radius);
+  overflow: hidden; margin-bottom: 2rem;
+  border: 1px solid var(--border);
+}
+.detail-hero img { width: 100%; height: 100%; object-fit: cover; }
+.detail-hero-placeholder {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--border); font-size: 3rem;
+}
+.detail-layout { display: grid; grid-template-columns: 1fr 300px; gap: 2.5rem; padding-bottom: 4rem; }
+.detail-meta { display: flex; flex-direction: column; gap: 1rem; }
+.meta-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.25rem;
+}
+.meta-label { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
+.meta-value { font-size: 0.92rem; font-weight: 500; color: var(--text); }
+.detail-title {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(1.5rem, 3vw, 2.2rem); letter-spacing: -0.03em;
+  margin-bottom: 1rem;
+}
+.detail-desc { font-size: 0.98rem; color: var(--muted); line-height: 1.8; margin-bottom: 1.5rem; }
+.detail-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 2rem; }
+.back-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.85rem; color: var(--muted); cursor: pointer;
+  margin-bottom: 1.5rem; background: none; border: none;
+  font-family: var(--font-body); padding: 0; transition: color 0.2s;
+}
+.back-btn:hover { color: var(--text); }
+
+/* ── ABOUT ── */
+.about-layout { display: grid; grid-template-columns: 340px 1fr; gap: 4rem; align-items: start; padding: 3rem 0 4rem; }
+.about-photo-wrap {
+  position: sticky; top: 100px;
+}
+.about-photo {
+  width: 100%; aspect-ratio: 4/5;
+  border-radius: var(--radius); object-fit: cover;
+  background: var(--surface); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--border); font-size: 4rem; overflow: hidden;
+}
+.about-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius); }
+.about-name {
+  font-family: var(--font-display); font-size: 1.3rem; font-weight: 800;
+  margin-top: 1rem; letter-spacing: -0.02em;
+}
+.about-role { font-size: 0.88rem; color: var(--muted); margin-top: 0.25rem; }
+.about-content h3 {
+  font-family: var(--font-display); font-size: 1rem; font-weight: 700;
+  letter-spacing: -0.01em; margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem; border-bottom: 1px solid var(--border);
+}
+.about-content p { font-size: 0.95rem; color: var(--muted); line-height: 1.8; margin-bottom: 2rem; }
+.skill-group { margin-bottom: 2rem; }
+.skill-group-title { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.75rem; }
+.skill-list { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ── CONTACT ── */
+.contact-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; padding: 3rem 0 4rem; align-items: start; }
+
+.contact-info p { font-size: 0.95rem; color: var(--muted); line-height: 1.8; margin-bottom: 2rem; }
+.contact-item { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; }
+.contact-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--surface); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0;
+}
+.contact-item-text { font-size: 0.9rem; color: var(--muted); }
+.contact-item-label { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+.contact-item-val { font-size: 0.92rem; color: var(--text); font-weight: 500; }
+.socials { display: flex; gap: 10px; margin-top: 2rem; }
+.social-btn {
+  width: 42px; height: 42px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; text-decoration: none; color: var(--muted);
+  transition: all 0.2s;
+}
+.social-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+.contact-form { display: flex; flex-direction: column; gap: 1rem; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: 0.78rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.form-group input, .form-group textarea {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 14px;
+  color: var(--text); font-family: var(--font-body); font-size: 0.92rem;
+  transition: border-color 0.2s; outline: none; resize: vertical;
+}
+.form-group input:focus, .form-group textarea:focus { border-color: var(--accent); }
+.form-group textarea { min-height: 130px; }
+.form-note { font-size: 0.8rem; color: var(--muted); text-align: center; }
+
+/* ── MISCELLANEOUS SECTION ── */
+.section-divider {
+  display: flex; align-items: center; gap: 1.25rem;
+  margin: 3rem 0 2rem;
+}
+.section-divider-line {
+  flex: 1; height: 1px; background: var(--border);
+}
+.section-divider-label {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.75rem; font-weight: 500; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--muted);
+  white-space: nowrap;
+}
+.section-divider-label::before {
+  content: '✦';
+  color: var(--accent); font-size: 0.65rem;
+}
+.misc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1rem; padding-bottom: 4rem;
+}
+.misc-empty {
+  color: var(--muted); font-size: 0.88rem;
+  padding: 2rem 0 4rem; opacity: 0.6;
+}
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 1.5rem 2.5rem;
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.82rem; color: var(--muted);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  nav { padding: 1rem 1.25rem; }
+  .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; background: var(--bg); border-bottom: 1px solid var(--border); padding: 1rem; gap: 4px; }
+  .nav-links.open { display: flex; }
+  .hamburger { display: flex; }
+  .container { padding: 0 1.25rem; }
+  .about-layout, .contact-layout, .detail-layout { grid-template-columns: 1fr; }
+  .about-photo-wrap { position: static; }
+  footer { flex-direction: column; gap: 6px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+  NAV — update your name/logo here
+═══════════════════════════════════════════════ -->
+<nav>
+  <a class="nav-logo" href="#" onclick="showPage('home')">
+    <!-- YOUR INITIALS OR SHORT NAME BELOW -->
+    <span>M</span>B <!-- e.g. <span>J</span>D for "JD" -->
+  </a>
+  <div class="nav-links" id="navLinks">
+    <a href="#" class="active" onclick="showPage('home',this)">Home</a>
+    <a href="#" onclick="showPage('projects',this)">Projects</a>
+    <a href="#" onclick="showPage('about',this)">About</a>
+    <a href="#" onclick="showPage('contact',this)">Contact</a>
+  </div>
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+
+<!-- ═══════════════════════════════════════════════
+  PAGE 1 — HOME
+═══════════════════════════════════════════════ -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-bg-circle"></div>
+    <div class="container">
+      <div class="hero-content">
+        <!-- TAG — e.g. "CCT SHS Student · ICT Strand" -->
+        <div class="hero-tag">UC STUDENT· ICT-CCT 12A </div>
+
+        <!-- YOUR NAME (first line) + role (second line with accent) -->
+        <h1>
+          MICHIE  <br>
+          <span class="accent">Monroe T. Bello</span>
+          <!-- CHANGE "Developer" to your specialty: Designer / Creator / etc. -->
+        </h1>
+
+        <!-- SHORT BIO / TAGLINE -->
+        <p class="hero-sub">
+          I am a Senior High School student intereseted in technology. 
+        </p>
+
+        <div class="hero-btns">
+          <!-- "View my work" scrolls to projects, "Get in touch" goes to contact -->
+          <a class="btn btn-primary" href="#" onclick="showPage('projects')">View my work →</a>
+          <a class="btn btn-outline" href="#" onclick="showPage('contact')">Get in touch</a>
+        </div>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <span>scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </div>
+
+  <!-- SKILLS STRIP — add or remove skills here -->
+  <div class="skills-strip">
+    <div class="container">
+      <div class="skills-strip-inner">
+        <span class="skills-label">Skills</span>
+        <!-- ADD YOUR SKILLS BETWEEN THE DIVS BELOW -->
+        <div class="skill-pill">HTML</div>
+        <div class="skill-pill">CSS</div>
+        <div class="skill-pill">JavaScript</div>
+        <div class="skill-pill">Blender</div>
+        <div class="skill-pill">Communication</div>
+        
+        <!-- ADD MORE: <div class="skill-pill">Your Skill</div> -->
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURED PROJECTS (shows 3 from your projects list automatically) -->
+  <div class="container">
+    <div class="section-head">
+      <span class="section-tag">Selected work</span>
+      <h2 class="section-title">Featured Projects</h2>
+      <p class="section-sub">A few things I've built. <a href="#" onclick="showPage('projects')" style="color:var(--accent);">See all projects →</a></p>
+    </div>
+    <div class="featured-grid" id="featuredGrid"></div>
+  </div>
+
+  <footer>
+    <span id="footer-name">Michie Monroe T. Bello · Portfolio</span>
+    <span>Built with HTML &amp; CSS</span>
+  </footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════
+  PAGE 2 — PROJECTS
+  Add your projects in the JS section at the bottom!
+═══════════════════════════════════════════════ -->
+<div id="page-projects" class="page">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-tag">Portfolio</span>
+      <h2 class="section-title">All Projects</h2>
+      <p class="section-sub">Everything I've worked on — click any card to learn more.</p>
+    </div>
+    <div class="filter-bar" id="filterBar"></div>
+    <div class="projects-grid" id="projectsGrid"></div>
+
+    <!-- MISCELLANEOUS SECTION -->
+    <div class="section-divider" id="miscDivider">
+      <div class="section-divider-line"></div>
+      <div class="section-divider-label">Miscellaneous</div>
+      <div class="section-divider-line"></div>
+    </div>
+    <div class="misc-grid" id="miscGrid"></div>
+  </div>
+  <footer>
+    <span id="footer-name2">Bello Michie Monroe T. · Portfolio</span>
+    <span>Built with HTML &amp; CSS</span>
+  </footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════
+  PAGE 3 — PROJECT DETAIL (auto-generated)
+═══════════════════════════════════════════════ -->
+<div id="page-detail" class="page">
+  <div class="container">
+    <button class="back-btn" onclick="showPage('projects')">← Back to projects</button>
+    <div class="detail-hero" id="detailHero"></div>
+    <div class="detail-layout">
+      <div>
+        <div class="proj-tags" id="detailTags"></div>
+        <h1 class="detail-title" id="detailTitle"></h1>
+        <p class="detail-desc" id="detailDesc"></p>
+        <div class="detail-btns" id="detailBtns"></div>
+      </div>
+      <div class="detail-meta" id="detailMeta"></div>
+    </div>
+  </div>
+  <footer>
+    <span>Michie Monroe T. Bello · Portfolio</span>
+    <span>Built with HTML &amp; CSS</span>
+  </footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════
+  PAGE 4 — ABOUT ME
+  Edit the text and image path below!
+═══════════════════════════════════════════════ -->
+<div id="page-about" class="page">
+  <div class="container">
+    <div class="about-layout">
+
+      <!-- LEFT COLUMN: PHOTO -->
+      <div class="about-photo-wrap">
+        <div class="about-photo">
+          <!--
+            TO ADD YOUR PHOTO:
+            Replace the emoji below with:
+            <img src="your-photo.jpg" alt="Your Name" />
+            Put your image file in the same folder as this HTML file.
+          -->
+          <img src="me.png" alt="Michie Monroe T. Bello" />
+        </div>
+        <div class="about-name">Michie Monroe T. Bello</div> <!-- CHANGE THIS -->
+        <div class="about-role">ICT Student · Senior High School</div> <!-- CHANGE THIS -->
+      </div>
+
+      <!-- RIGHT COLUMN: BIO -->
+      <div class="about-content">
+        <h3>About me</h3>
+        <!-- REPLACE THIS WITH YOUR REAL BIO -->
+        <p>
+          I am an ICT-CCT student at the University of the Cordilleras. I am interested in 3D modeling and coding, and I enjoy exploring how technology can be used to create interactive and visually engaging projects. I am continuously working on improving my technical skills, particularly in programming and digital design, as I aim to build innovative solutions and expand my knowledge in the field of information technology.
+        </p>
+<div class ="about-content"></div>
+  <h3>Career Goals</h3>
+  <p>
+    My Goals are few but big. My biggest goal is to get out of the phillipines, this is because I see great potential for the ICT feild in outside of our country. Secondly I would want to learn more laguages like C++ so that i can have more versitility in what I am capaple in doing. Lastly i would want to be able to work for a company where i am able to have liberty on my time as well as good pay.
+  </p>
+        <h3>Skills &amp; tools</h3>
+        <!-- ADD YOUR SKILLS IN EACH GROUP -->
+        <div class="skill-group">
+          <div class="skill-group-title">Languages</div>
+          <div class="skill-list">
+            <div class="skill-pill">HTML</div>
+            <div class="skill-pill">CSS</div>
+            <div class="skill-pill">JavaScript</div>
+            
+            <!-- ADD MORE -->
+          </div>
+        </div>
+        <div class="skill-group">
+          <div class="skill-group-title">Tools & Apps</div>
+          <div class="skill-list">
+            <div class="skill-pill">VS Code</div>
+            <div class="skill-pill">Blender</div>
+            <div class="skill-pill">TinkerCad</div>
+          
+            <!-- ADD MORE -->
+          </div>
+        </div>
+        <div class="skill-group">
+          <div class="skill-group-title">Frameworks</div>
+          <div class="skill-list">
+            <div class="skill-pill">Bootstrap</div>
+            <!-- ADD MORE -->
+          </div>
+        </div>
+
+        <!-- OPTIONAL: CV DOWNLOAD BUTTON -->
+        <!-- To enable, replace "your-cv.pdf" with your actual file name -->
+        <a class="btn btn-primary" href="your-cv.pdf" download style="width:fit-content;">
+          ↓ Download my CV
+        </a>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <span>Michie Monroe T. Bello · Portfolio</span>
+    <span>Built with HTML &amp; CSS</span>
+  </footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════
+  PAGE 5 — CONTACT
+  Edit your email and social links below!
+═══════════════════════════════════════════════ -->
+<div id="page-contact" class="page">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-tag">Say hello</span>
+      <h2 class="section-title">Get in touch</h2>
+    </div>
+    <div class="contact-layout">
+      <div class="contact-info">
+        <!-- SHORT CONTACT INTRO -->
+        <p>I'm open for collaborations, school projects, freelance work, or just a friendly conversation. Feel free to reach out anytime!</p>
+
+        <!-- CONTACT DETAILS — edit the values -->
+        <div class="contact-item">
+          <div class="contact-icon">✉️</div>
+          <div class="contact-item-text">
+            <div class="contact-item-label">Email</div>
+            <div class="contact-item-val">monmonpatamon13@gmail.com</div> <!-- CHANGE THIS -->
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📍</div>
+          <div class="contact-item-text">
+            <div class="contact-item-label">Location</div>
+            <div class="contact-item-val">Baguio City, Philippines</div> <!-- CHANGE THIS -->
+          </div>
+        </div>
+
+        <!-- SOCIAL LINKS — replace # with your real URLs -->
+        <div class="socials">
+          
+        </div>
+      </div>
+
+      <!-- CONTACT FORM -->
+      <form class="contact-form" onsubmit="handleForm(event)">
+        <div class="form-group">
+          <label>Name</label>
+          <input type="text" placeholder="Your full name" required />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" placeholder="your@email.com" required />
+        </div>
+        <div class="form-group">
+          <label>Subject</label>
+          <input type="text" placeholder="What's this about?" />
+        </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea placeholder="Write your message here…" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Send message →</button>
+        <p class="form-note" id="formNote"></p>
+      </form>
+    </div>
+  </div>
+  <footer>
+    <span>Your Name · Portfolio</span>
+    <span>Built with HTML &amp; CSS</span>
+  </footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════
+  ★★★ YOUR PROJECTS — ADD / EDIT YOUR PROJECTS HERE ★★★
+
+  Each project has:
+    id       → unique number (don't repeat)
+    title    → project name
+    desc     → short description (shown on card)
+    longDesc → full description (shown on detail page)
+    image    → path to your image file, e.g. "images/project1.png"
+               (leave "" to show a placeholder)
+    tags     → array of category tags for filtering
+    role     → your role in the project
+    duration → how long it took
+    stack    → technologies used
+    live     → URL to live site (or "" to hide button)
+    github   → URL to GitHub repo (or "" to hide button)
+    featured → true = shows on homepage (pick your best 3)
+═══════════════════════════════════════════════════════════════════ -->
+<script>
+PROJECTS = [
+  {
+    id: 1,
+    title: "Personal Portfolio Website",
+    desc: "The very site you're looking at — designed and built from scratch using HTML and CSS.",
+    longDesc: "A fully responsive personal portfolio site designed to showcase my work, skills, and background as an ICT student. Built without any frameworks — pure HTML, CSS, and JavaScript.",
+    image: "Portfolio.png",   // e.g. "images/portfolio.png"
+    tags: ["Web", "HTML/CSS"],
+    role: "Designer & Developer",
+    duration: "_____",
+    stack: "HTML · CSS · JavaScript",
+    live: "",
+    github: "",
+    featured: true
+  },
+  {
+    id: 2,
+    title: "Alma Mortis",
+    desc: "A Game me and my team develped in roblox",
+    longDesc: "A Game in roblox that was made for a game development competition that placed us at 1st place",
+    image: "Alma Mortis.png",
+    tags: ["Game Development", "LUAU", "3D Modeling"],
+    role: "3D Modeler and Rigger",
+    duration: "5 week",
+    stack: "LUAU",
+    live: "",
+    github: "",
+    featured: true
+  },
+  {
+    id: 3,
+    title: "BuzzIn",
+    desc: "A Communication Device For our school faculty made for PR2",
+    longDesc: "A Communication Device made for thoes who are shy or scared to call on students in the faculty room on the university of the cordilleras, This device was made for our project in our Practical reaserch 2 ",
+    image: "BuzzIn.png",
+    tags: ["Python", 'Blender'],
+    role: "Developer",
+    duration: "8 Weeks",
+    stack: "Python",
+    live: "",
+    github: "",
+    featured: true
+  },
+  {
+    id: 4,
+    title: "Hyperlink Game",
+    desc: "We made a game for our presentaion in the subject of E-TECH.",
+    longDesc: "We decided to go above the reqired presentaion for our reqirements and made a game with a storyline as well as it has multiple endings depending on what you decide. Heres a link to the Game ",
+    image: "Proj4.png", 
+    tags: ["Web", "JavaScript"],
+    role: "Script Writer",
+    duration: "2 Weeks",
+    stack: "HTML · CSS · JavaScript",
+    live: "",
+    github: "",
+    featured: false
+  },
+  {
+    id: 5,
+    title: "Un Used Model for Alma Mortis",
+    desc: "One of the monsters we were suposed to use in Alma Mortis",
+    longDesc: "The Monster was made as scrap metal that eventualy got possesed, The model was not  used due to  it being able to not be rigged with animations in Roblox studios. ",
+    image: "moanster.png",
+    tags: ["Design", "Blender"],
+    role: "3D Artist",
+    duration: "__ Weeks",
+    stack: "Blender",
+    live: "",
+    github: "",
+    featured: false
+  },
+  {
+    id: 6,
+    title: "Local Band",
+    desc: "Me and My freinds started a band for fun where we play gigs in bars and also join competitions",
+    longDesc: "We were a band called Echo Ember where we used to play gigs in random bars for about a year and a half before we broke up",
+    image: "Band.JPG",
+    tags: ["", ""],
+    role: "Lead Guitarist",
+    duration: "1.5 years",
+    stack: "",
+    live: "",
+    github: "",
+    featured: false,
+    misc: true
+  },
+  {
+    id: 7,
+    title: "Valorant Team",
+    desc: "A 5 Stack with me and my classmates where we join turnaments.",
+    longDesc: "",
+    image: "Balo.png",
+    tags: [],
+    role: "Flex Player",
+    duration: "Ongoing",
+    stack: "",
+    live: "",
+    github: "",
+    featured: false,
+    misc: true
+  },
+];
+
+// ─── Don't edit below this line unless you know JavaScript ───────────────────
+
+function showPage(id, navEl) {
+  const current = document.querySelector('.page.active');
+  const next = document.getElementById('page-' + id);
+  if (!next || current === next) return;
+
+  // Exit current page
+  if (current) {
+    current.classList.add('exit');
+    setTimeout(() => {
+      current.classList.remove('active', 'visible', 'exit');
+    }, 280);
+  }
+
+  // Enter next page with a short offset so the exit plays first
+  setTimeout(() => {
+    next.classList.add('active');
+    void next.offsetWidth; // force reflow
+    next.classList.add('visible');
+  }, current ? 120 : 0);
+
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  if (navEl) navEl.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.getElementById('navLinks').classList.remove('open');
+}
+
+function toggleMenu() {
+  document.getElementById('navLinks').classList.toggle('open');
+}
+
+function buildCards(list, containerId) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = list.map(p => `
+    <div class="proj-card" onclick="openDetail(${p.id})">
+      <div class="proj-thumb">
+        ${p.image
+          ? `<img src="${p.image}" alt="${p.title}" />`
+          : `<div class="proj-thumb-placeholder">◻</div>`}
+      </div>
+      <div class="proj-body">
+        <div class="proj-tags">${p.tags.map(t=>`<span class="proj-tag">${t}</span>`).join('')}</div>
+        <div class="proj-title">${p.title}</div>
+        <div class="proj-desc">${p.desc}</div>
+        <div class="proj-arrow">View project →</div>
+      </div>
+    </div>`).join('');
+
+  // Stagger animate cards in
+  el.querySelectorAll('.proj-card').forEach((card, i) => {
+    card.style.animationDelay = `${i * 60}ms`;
+    card.classList.add('animate-in');
+  });
+}
+
+function buildFilters() {
+  const tags = ['All', ...new Set(PROJECTS.filter(p => !p.misc).flatMap(p => p.tags))];
+  const bar = document.getElementById('filterBar');
+  bar.innerHTML = tags.map((t,i) => `
+    <button class="filter-btn ${i===0?'active':''}" onclick="filterProjects('${t}',this)">${t}</button>
+  `).join('');
+}
+
+function filterProjects(tag, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const mainList = tag === 'All'
+    ? PROJECTS.filter(p => !p.misc)
+    : PROJECTS.filter(p => !p.misc && p.tags.includes(tag));
+  const miscList = tag === 'All'
+    ? PROJECTS.filter(p => p.misc)
+    : PROJECTS.filter(p => p.misc && p.tags.includes(tag));
+  buildCards(mainList, 'projectsGrid');
+  buildCards(miscList, 'miscGrid');
+  // Hide the misc section entirely if nothing matches
+  const divider = document.getElementById('miscDivider');
+  const miscGrid = document.getElementById('miscGrid');
+  const hasMisc = miscList.length > 0;
+  divider.style.display = hasMisc ? '' : 'none';
+  miscGrid.style.display = hasMisc ? '' : 'none';
+}
+
+function openDetail(id) {
+  const p = PROJECTS.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('detailHero').innerHTML = p.image
+    ? `<img src="${p.image}" alt="${p.title}" />`
+    : `<div class="detail-hero-placeholder">◻</div>`;
+  document.getElementById('detailTags').innerHTML = p.tags.map(t=>`<span class="proj-tag">${t}</span>`).join('');
+  document.getElementById('detailTitle').textContent = p.title;
+  document.getElementById('detailDesc').textContent = p.longDesc;
+  document.getElementById('detailBtns').innerHTML = `
+    ${p.live   ? `<a class="btn btn-primary"  href="${p.live}"   target="_blank">View live site ↗</a>` : ''}
+    ${p.github ? `<a class="btn btn-outline" href="${p.github}" target="_blank">GitHub repo ↗</a>` : ''}
+  `;
+  document.getElementById('detailMeta').innerHTML = `
+    <div class="meta-card"><div class="meta-label">Role</div><div class="meta-value">${p.role}</div></div>
+    <div class="meta-card"><div class="meta-label">Duration</div><div class="meta-value">${p.duration}</div></div>
+    <div class="meta-card"><div class="meta-label">Stack</div><div class="meta-value">${p.stack}</div></div>
+  `;
+  showPage('detail');
+}
+
+function handleForm(e) {
+  e.preventDefault();
+  const note = document.getElementById('formNote');
+  note.style.color = 'var(--accent)';
+  note.textContent = '✓ Message sent! (Connect to a backend like Formspree to receive real emails.)';
+  e.target.reset();
+}
+
+// Init
+buildFilters();
+buildCards(PROJECTS.filter(p => !p.misc), 'projectsGrid');
+buildCards(PROJECTS.filter(p => p.misc), 'miscGrid');
+buildCards(PROJECTS.filter(p => p.featured), 'featuredGrid');
+// Trigger entrance on initial page
+requestAnimationFrame(() => {
+  const home = document.getElementById('page-home');
+  if (home) home.classList.add('visible');
+});
+</script>
+</body>
+</html>
